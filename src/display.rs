@@ -40,47 +40,63 @@ fn format_temp(temp: f64, unit: &TempUnit) -> String {
     format!("{:.1}°{}", converted, unit.symbol())
 }
 
+fn color_temp(celsius: f64, formatted: &str) -> ColoredString {
+    if celsius >= 80.0 {
+        formatted.to_string().red()
+    } else if celsius >= 60.0 {
+        formatted.to_string().yellow()
+    } else {
+        formatted.to_string().green()
+    }
+}
+
 pub fn print_status(readings: &[SensorReading], fans: &[FanInfo], throttle: &ThrottleStatus, unit: &TempUnit) {
     let width = 58;
-    let border_top = format!("+-{}-+", "-".repeat(width));
-    let border_mid = format!("+-{}-+", "-".repeat(width));
-    let border_bot = format!("+-{}-+", "-".repeat(width));
+    let border_top = format!("╭─{}─╮", "─".repeat(width));
+    let border_mid = format!("├─{}─┤", "─".repeat(width));
+    let border_bot = format!("╰─{}─╯", "─".repeat(width));
 
-    println!("{}", border_top);
+    println!("{}", border_top.cyan());
     println!(
-        "| {:^width$} |",
-        "THERMAL STATUS".bold(),
+        "{} {:^width$} {}",
+        "│".cyan(),
+        "THERMAL STATUS".bold().cyan(),
+        "│".cyan(),
         width = width
     );
-    println!("{}", border_mid);
+    println!("{}", border_mid.cyan());
 
     if readings.is_empty() {
         println!(
-            "| {:<width$} |",
+            "{} {:<width$} {}",
+            "│".cyan(),
             "  No thermal sensors detected".yellow(),
+            "│".cyan(),
             width = width
         );
     } else {
         for reading in readings {
             let status = reading.thermal_status();
             let indicator = status_indicator(&status);
-            let temp_str = format_temp(reading.temperature, unit);
+            let temp_str = color_temp(reading.temperature, &format_temp(reading.temperature, unit));
 
             let line = format!(
                 "  {:<30} {}  {}",
                 reading.name, temp_str, indicator
             );
-            println!("| {:<width$} |", line, width = width);
+            println!("{} {:<width$} {}", "│".cyan(), line, "│".cyan(), width = width);
         }
     }
 
-    println!("|{:>width$}|", " ", width = width + 2);
+    println!("{}{:>width$}{}", "│".cyan(), " ", "│".cyan(), width = width + 2);
 
     // Fan info
     if fans.is_empty() {
         println!(
-            "| {:<width$} |",
+            "{} {:<width$} {}",
+            "│".cyan(),
             "  Fans: No fan data available",
+            "│".cyan(),
             width = width
         );
     } else {
@@ -91,10 +107,10 @@ pub fn print_status(readings: &[SensorReading], fans: &[FanInfo], throttle: &Thr
             format_number(total_rpm / fans.len() as u32),
             avg_pct
         );
-        println!("| {:<width$} |", fan_line, width = width);
+        println!("{} {:<width$} {}", "│".cyan(), fan_line, "│".cyan(), width = width);
     }
 
-    println!("|{:>width$}|", " ", width = width + 2);
+    println!("{}{:>width$}{}", "│".cyan(), " ", "│".cyan(), width = width + 2);
 
     // Throttle info
     let throttle_line = if throttle.is_throttling {
@@ -105,16 +121,16 @@ pub fn print_status(readings: &[SensorReading], fans: &[FanInfo], throttle: &Thr
     } else {
         format!("  Throttling: {} None", "OK".green())
     };
-    println!("| {:<width$} |", throttle_line, width = width);
+    println!("{} {:<width$} {}", "│".cyan(), throttle_line, "│".cyan(), width = width);
 
     let pressure_line = format!("  Thermal Pressure: {}", throttle.thermal_pressure);
-    println!("| {:<width$} |", pressure_line, width = width);
+    println!("{} {:<width$} {}", "│".cyan(), pressure_line, "│".cyan(), width = width);
 
-    println!("{}", border_bot);
+    println!("{}", border_bot.cyan());
 }
 
 pub fn print_fans(fans: &[FanInfo]) {
-    println!("{}", "Fan Status:".bold());
+    println!("{}", "Fan Status:".bold().cyan());
     println!();
 
     if fans.is_empty() {
@@ -126,30 +142,30 @@ pub fn print_fans(fans: &[FanInfo]) {
 
     // Table header
     println!(
-        "+-{}-+-{}-+-{}-+-{}-+",
-        "-".repeat(14),
-        "-".repeat(9),
-        "-".repeat(9),
-        "-".repeat(9)
+        "╭─{}─┬─{}─┬─{}─┬─{}─╮",
+        "─".repeat(14),
+        "─".repeat(9),
+        "─".repeat(9),
+        "─".repeat(9)
     );
     println!(
-        "| {:<14} | {:>9} | {:>9} | {:>9} |",
-        "Fan".bold(),
-        "RPM".bold(),
-        "Max RPM".bold(),
-        "Speed".bold()
+        "│ {:<14} │ {:>9} │ {:>9} │ {:>9} │",
+        "Fan".bold().cyan(),
+        "RPM".bold().cyan(),
+        "Max RPM".bold().cyan(),
+        "Speed".bold().cyan()
     );
     println!(
-        "+-{}-+-{}-+-{}-+-{}-+",
-        "-".repeat(14),
-        "-".repeat(9),
-        "-".repeat(9),
-        "-".repeat(9)
+        "├─{}─┼─{}─┼─{}─┼─{}─┤",
+        "─".repeat(14),
+        "─".repeat(9),
+        "─".repeat(9),
+        "─".repeat(9)
     );
 
     for fan in fans {
         println!(
-            "| {:<14} | {:>9} | {:>9} | {:>8}% |",
+            "│ {:<14} │ {:>9} │ {:>9} │ {:>8}% │",
             fan.name,
             format_number(fan.current_rpm),
             format_number(fan.max_rpm),
@@ -158,11 +174,11 @@ pub fn print_fans(fans: &[FanInfo]) {
     }
 
     println!(
-        "+-{}-+-{}-+-{}-+-{}-+",
-        "-".repeat(14),
-        "-".repeat(9),
-        "-".repeat(9),
-        "-".repeat(9)
+        "╰─{}─┴─{}─┴─{}─┴─{}─╯",
+        "─".repeat(14),
+        "─".repeat(9),
+        "─".repeat(9),
+        "─".repeat(9)
     );
 
     println!();
@@ -179,12 +195,12 @@ pub fn print_fans(fans: &[FanInfo]) {
 pub fn print_fan_curve() {
     let curve = crate::fans::FanMonitor::get_fan_curve();
 
-    println!("{}", "Fan Curve (Temperature -> Speed):".bold());
+    println!("{}", "Fan Curve (Temperature -> Speed):".bold().cyan());
     println!();
 
     for (temp, speed) in &curve {
         let bar_len = (*speed as usize) / 5;
-        let bar = "-".repeat(bar_len);
+        let bar = "█".repeat(bar_len);
         let label = if *speed == 20 {
             " (idle)"
         } else if *speed == 100 {
@@ -192,11 +208,17 @@ pub fn print_fan_curve() {
         } else {
             ""
         };
+        let colored_bar = if *temp >= 80 {
+            bar.red()
+        } else if *temp >= 60 {
+            bar.yellow()
+        } else {
+            bar.green()
+        };
         println!(
-            "  {:>3}°C {}{}> {:>3}%{}",
+            "  {:>3}°C {} {:>3}%{}",
             temp,
-            bar,
-            if bar_len > 0 { "" } else { "" },
+            colored_bar,
             speed,
             label
         );
@@ -204,7 +226,7 @@ pub fn print_fan_curve() {
 }
 
 pub fn print_throttle_status(status: &ThrottleStatus) {
-    println!("{}", "Throttling Analysis:".bold());
+    println!("{}", "Throttling Analysis:".bold().cyan());
     println!();
 
     if status.is_throttling {
@@ -238,7 +260,7 @@ pub fn print_throttle_status(status: &ThrottleStatus) {
 }
 
 pub fn print_sensors(readings: &[SensorReading], unit: &TempUnit) {
-    println!("{}", "Available Thermal Sensors:".bold());
+    println!("{}", "Available Thermal Sensors:".bold().cyan());
     println!();
 
     if readings.is_empty() {
@@ -249,28 +271,28 @@ pub fn print_sensors(readings: &[SensorReading], unit: &TempUnit) {
 
     // Table
     println!(
-        "+-{}-+-{}-+-{}-+",
-        "-".repeat(30),
-        "-".repeat(12),
-        "-".repeat(12)
+        "╭─{}─┬─{}─┬─{}─╮",
+        "─".repeat(30),
+        "─".repeat(12),
+        "─".repeat(12)
     );
     println!(
-        "| {:<30} | {:>12} | {:<12} |",
-        "Sensor Name".bold(),
-        "Current".bold(),
-        "Type".bold()
+        "│ {:<30} │ {:>12} │ {:<12} │",
+        "Sensor Name".bold().cyan(),
+        "Current".bold().cyan(),
+        "Type".bold().cyan()
     );
     println!(
-        "+-{}-+-{}-+-{}-+",
-        "-".repeat(30),
-        "-".repeat(12),
-        "-".repeat(12)
+        "├─{}─┼─{}─┼─{}─┤",
+        "─".repeat(30),
+        "─".repeat(12),
+        "─".repeat(12)
     );
 
     for reading in readings {
-        let temp_str = format_temp(reading.temperature, unit);
+        let temp_str = color_temp(reading.temperature, &format_temp(reading.temperature, unit));
         println!(
-            "| {:<30} | {:>12} | {:<12} |",
+            "│ {:<30} │ {:>12} │ {:<12} │",
             truncate(&reading.name, 30),
             temp_str,
             reading.sensor_type.to_string()
@@ -278,10 +300,10 @@ pub fn print_sensors(readings: &[SensorReading], unit: &TempUnit) {
     }
 
     println!(
-        "+-{}-+-{}-+-{}-+",
-        "-".repeat(30),
-        "-".repeat(12),
-        "-".repeat(12)
+        "╰─{}─┴─{}─┴─{}─╯",
+        "─".repeat(30),
+        "─".repeat(12),
+        "─".repeat(12)
     );
 
     println!();
@@ -296,6 +318,7 @@ pub fn print_history_chart(records: &[TemperatureRecord], unit: &TempUnit) {
         return;
     }
 
+    let temps_celsius: Vec<f64> = records.iter().map(|r| r.temperature).collect();
     let temps: Vec<f64> = records.iter().map(|r| unit.convert(r.temperature)).collect();
     let min_temp = temps.iter().cloned().reduce(f64::min).unwrap_or(0.0);
     let max_temp = temps.iter().cloned().reduce(f64::max).unwrap_or(100.0);
@@ -312,7 +335,7 @@ pub fn print_history_chart(records: &[TemperatureRecord], unit: &TempUnit) {
 
     println!(
         "{} ({} to {}):",
-        format!("{} History", sensor_name).bold(),
+        format!("{} History", sensor_name).bold().cyan(),
         first_time.format("%H:%M"),
         last_time.format("%H:%M")
     );
@@ -323,17 +346,18 @@ pub fn print_history_chart(records: &[TemperatureRecord], unit: &TempUnit) {
     let chart_width = 50.min(temps.len());
     let range = (max_temp - min_temp).max(1.0);
 
-    // Downsample if needed
-    let sampled: Vec<f64> = if temps.len() > chart_width {
+    // Downsample if needed (keep both converted and celsius values in sync)
+    let (sampled, sampled_celsius): (Vec<f64>, Vec<f64>) = if temps.len() > chart_width {
         let step = temps.len() as f64 / chart_width as f64;
         (0..chart_width)
             .map(|i| {
                 let idx = (i as f64 * step) as usize;
-                temps[idx.min(temps.len() - 1)]
+                let idx = idx.min(temps.len() - 1);
+                (temps[idx], temps_celsius[idx])
             })
-            .collect()
+            .unzip()
     } else {
-        temps.clone()
+        (temps.clone(), temps_celsius.clone())
     };
 
     for row in (0..chart_height).rev() {
@@ -341,22 +365,28 @@ pub fn print_history_chart(records: &[TemperatureRecord], unit: &TempUnit) {
         let label = format!("{:>5.0}°{}", threshold, unit.symbol());
 
         let mut line = String::new();
-        for val in &sampled {
+        for (val, celsius) in sampled.iter().zip(sampled_celsius.iter()) {
             if *val >= threshold {
-                line.push('#');
+                if *celsius >= 80.0 {
+                    line.push_str(&"█".red().to_string());
+                } else if *celsius >= 60.0 {
+                    line.push_str(&"█".yellow().to_string());
+                } else {
+                    line.push_str(&"█".green().to_string());
+                }
             } else {
-                line.push(' ');
+                line.push('░');
             }
         }
 
         if row == chart_height - 1 || row == 0 || row == chart_height / 2 {
-            println!("  {}|{}", label, line);
+            println!("  {}│{}", label, line);
         } else {
-            println!("  {:>6}|{}", "", line);
+            println!("  {:>6}│{}", "", line);
         }
     }
 
-    println!("  {:>6}+{}", "", "-".repeat(sampled.len()));
+    println!("  {:>6}╰{}", "", "─".repeat(sampled.len()));
 
     println!();
     println!(
@@ -371,7 +401,7 @@ pub fn print_history_chart(records: &[TemperatureRecord], unit: &TempUnit) {
 }
 
 pub fn print_power_analysis(readings: &[SensorReading], records: &[TemperatureRecord]) {
-    println!("{}", "Power-Temperature Analysis:".bold());
+    println!("{}", "Power-Temperature Analysis:".bold().cyan());
     println!();
 
     println!("  Current:");

@@ -1,0 +1,40 @@
+{
+  "name": "tempctl",
+  "version": "1.0.1",
+  "previous_versions": ["0.1.0"],
+  "edition": "2021",
+  "target": "aarch64-apple-darwin",
+  "repository": "https://github.com/Samsuesca/tempctl",
+  "author": "Angel Samuel Suesca Rios <suescapsam@gmail.com>",
+  "build": {
+    "lto": true,
+    "strip": true,
+    "opt_level": 3,
+    "codegen_units": 1,
+    "panic": "abort",
+    "binary_size": "2.4 MB"
+  },
+  "platform": {
+    "primary": "macOS (Apple Silicon M3)",
+    "supported": ["macOS", "Linux"]
+  },
+  "features": [
+    "CPU/GPU temperature monitoring with watch mode",
+    "Sensor enumeration and classification",
+    "Fan speed monitoring",
+    "Thermal throttling detection",
+    "Historical data with SQLite and auto-cleanup",
+    "Temperature alerts with macOS notifications",
+    "Power-temperature correlation analysis",
+    "CSV export"
+  ],
+  "changelog": {
+    "1.0.1": [
+      "Added codegen-units=1 and panic=abort for smaller binary",
+      "Implemented automatic database cleanup (30-day retention)",
+      "Upgraded display to Unicode rounded box drawing",
+      "Added comprehensive help text with examples",
+      "Added versions.json for version tracking"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 [package]
 name = "tempctl"
-version = "0.1.0"
+version = "1.0.1"
 edition = "2021"
 authors = ["Angel Samuel Suesca Ríos <suescapsam@gmail.com>"]
 description = "CPU/GPU temperature and thermal management CLI"
@@ -22,3 +22,5 @@ ctrlc = "3"
 opt-level = 3
 lto = true
 strip = true
+codegen-units = 1
+panic = "abort"

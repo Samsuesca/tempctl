@@ -38,7 +38,13 @@ impl HistoryStore {
             CREATE INDEX IF NOT EXISTS idx_readings_sensor ON readings(sensor_name);",
         )?;
 
-        Ok(Self { conn })
+        let store = Self { conn };
+        // Auto-cleanup records older than 30 days
+        let thirty_days = 30 * 86400;
+        if let Err(e) = store.cleanup_old(thirty_days) {
+            eprintln!("Warning: failed to cleanup old records: {}", e);
+        }
+        Ok(store)
     }
 
     fn db_path() -> Result<PathBuf> {

@@ -1,0 +1,91 @@
+# tempctl - CPU/GPU Temperature Monitoring CLI
+
+> macOS temperature and thermal management command-line tool (Apple Silicon & Intel)
+
+## Project Overview
+
+**Type:** Command-line utility (Rust)
+**Purpose:** Monitor system temperatures, fan speeds, and thermal throttling on macOS
+**Platform:** macOS (Apple Silicon & Intel)
+
+## Features
+
+- Temperature monitoring (CPU, GPU, battery, sensors)
+- Fan speed and RPM tracking
+- Thermal throttling detection
+- Temperature trends and history
+- Alert notifications for threshold violations
+- Power analysis and correlation
+- Sensor enumeration
+
+## Development
+
+```bash
+# Build
+cargo build
+
+# Run
+cargo run -- [ARGS]
+
+# Test
+cargo test
+
+# Format and lint
+cargo fmt
+cargo clippy
+
+# Build release
+cargo build --release
+```
+
+## Installation
+
+```bash
+# Install locally
+cargo install --path .
+
+# Install from source
+git clone https://github.com/Samsuesca/tempctl.git
+cd tempctl
+cargo build --release
+cp target/release/tempctl /usr/local/bin/
+```
+
+## Usage
+
+```bash
+# Show help
+tempctl --help
+
+# Monitor temperatures
+tempctl temp
+
+# Check fan speeds
+tempctl fan
+
+# Detect throttling
+tempctl throttle
+
+# List sensors
+tempctl sensors
+```
+
+## Project Structure
+
+```
+tempctl/
+├── src/
+│   ├── main.rs          # CLI entry point
+│   ├── temp.rs          # Temperature monitoring
+│   ├── fan.rs           # Fan speed control
+│   └── sensors.rs       # Sensor detection
+├── Cargo.toml           # Dependencies
+└── README.md            # User documentation
+```
+
+## Technical Details
+
+- Uses macOS SMC (System Management Controller) APIs
+- Platform-specific code for Apple Silicon vs Intel
+- Requires elevated permissions for some operations
+- Written in Rust for performance and safety
